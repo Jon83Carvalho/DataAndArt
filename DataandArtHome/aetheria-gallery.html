@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHERIA — Spatial Digital Exhibition</title>
+<style>
+  :root {
+    --bg: #070709;
+    --wall: #0e0e12;
+    --gold: #d4af37;
+    --gold-dim: rgba(212, 175, 55, 0.25);
+    --text: #f2f0eb;
+    --muted: #8a867e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* Architectural Ambient Room Lighting */
+  .room-environment {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.08) 0%, transparent 55%),
+      linear-gradient(180deg, #050507 0%, #0d0d11 68%, #040405 68.2%, #0a0a0e 100%);
+    z-index: 0;
+  }
+
+  /* Subtle Horizon Line (Wall meets Polished Floor) */
+  .floor-line {
+    position: fixed;
+    top: 68%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+    z-index: 1;
+  }
+
+  /* Top Navigation Bar */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  header > * {
+    pointer-events: auto;
+  }
+
+  .brand {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .brand span {
+    color: var(--gold);
+  }
+
+  .controls {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    background: rgba(15, 15, 20, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .pill-btn:hover, .pill-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+  }
+
+  /* 3D Horizontal Gallery Track */
+  .viewport {
+    position: relative;
+    z-index: 5;
+    width: 100vw;
+    height: 100vh;
+    perspective: 1400px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .gallery-track {
+    display: flex;
+    align-items: center;
+    gap: 140px;
+    padding: 0 32vw;
+    will-change: transform;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Individual Museum Pedestal & Frame */
+  .exhibit {
+    position: relative;
+    flex-shrink: 0;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-style: preserve-3d;
+    transition: transform 0.4s ease;
+  }
+
+  /* Overhead Gallery Spotlight Cone */
+  .spotlight {
+    position: absolute;
+    top: -140px;
+    width: 440px;
+    height: 520px;
+    background: radial-gradient(ellipse at top, rgba(255, 244, 214, 0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .frame-wrapper {
+    position: relative;
+    width: 340px;
+    height: 430px;
+    padding: 18px;
+    background: linear-gradient(145deg, #1b1b22, #0c0c10);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    box-shadow:
+      0 35px 70px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    cursor: pointer;
+    transition: transform 0.25s ease-out, box-shadow 0.4s ease;
+    transform-style: preserve-3d;
+  }
+
+  .frame-wrapper:hover {
+    box-shadow:
+      0 45px 90px rgba(0, 0, 0, 0.95),
+      0 0 35px rgba(212, 175, 55, 0.22);
+  }
+
+  .mat-board {
+    width: 100%;
+    height: 100%;
+    background: #060608;
+    padding: 10px;
+    box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.9);
+    position: relative;
+    overflow: hidden;
+  }
+
+  canvas.art-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Floor Reflection */
+  .reflection {
+    width: 320px;
+    height: 60px;
+    margin-top: 28px;
+    background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.12) 0%, transparent 72%);
+    filter: blur(8px);
+    transform: scaleY(0.4);
+    pointer-events: none;
+  }
+
+  /* Museum Wall Placard */
+  .placard {
+    margin-top: 10px;
+    text-align: center;
+    max-width: 320px;
+  }
+
+  .placard-num {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .placard h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: normal;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .placard p {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  /* Bottom Scrubber & Navigation HUD */
+  footer {
+    position: fixed;
+    bottom: 28px;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 20;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .progress-track {
+    width: 240px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 20%;
+    background: var(--gold);
+    transition: width 0.15s ease-out;
+  }
+
+  /* Fullscreen Inspection Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 7, 0.94);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .modal.open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal-content {
+    max-width: 1050px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .modal-artwork {
+    aspect-ratio: 4 / 5;
+    max-height: 76vh;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    padding: 16px;
+    background: #0d0d11;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+  }
+
+  .modal-artwork canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .modal-info h3 {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    font-weight: normal;
+    margin: 10px 0;
+  }
+
+  .modal-info .artist {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+
+  .modal-info .desc {
+    margin-top: 24px;
+    line-height: 1.8;
+    color: #c7c3ba;
+    font-size: 15px;
+  }
+
+  .specs {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    color: var(--muted);
+    display: grid;
+    gap: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 32px;
+    right: 48px;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .close-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  @media (max-width: 850px) {
+    .modal-content { grid-template-columns: 1fr; gap: 24px; }
+    .modal-artwork { max-height: 45vh; margin: 0 auto; }
+    header, footer { padding: 20px; left: 20px; right: 20px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="room-environment"></div>
+  <div class="floor-line"></div>
+
+  <header>
+    <div class="brand">AETHERIA <span>//</span> ROOM I</div>
+    <div class="controls">
+      <button class="pill-btn" id="audioToggle">Ambient Sound: Off</button>
+      <button class="pill-btn" id="resetView">Start of Hall</button>
+    </div>
+  </header>
+
+  <main class="viewport" id="viewport">
+    <div class="gallery-track" id="track"></div>
+  </main>
+
+  <footer>
+    <div>Scroll or Drag to Walk Gallery</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+    <div id="counter">01 / 05</div>
+  </footer>
+
+  <!-- Inspection Lightbox -->
+  <div class="modal" id="modal">
+    <button class="close-btn" id="closeModal">Close [ESC]</button>
+    <div class="modal-content">
+      <div class="modal-artwork">
+        <canvas id="modalCanvas"></canvas>
+      </div>
+      <div class="modal-info">
+        <div class="artist" id="mArtist"></div>
+        <h3 id="mTitle"></h3>
+        <p class="desc" id="mDesc"></p>
+        <div class="specs">
+          <div id="mMedium"></div>
+          <div id="mEdition"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const pieces = [
+    {
+      num: "Exhibit 01",
+      title: "Solaris Singularity",
+      artist: "Kaelen Vance — 2026",
+      medium: "Medium: Real-Time Orbital Light Field",
+      edition: "Edition: Unique 1/1 Digital Original",
+      desc: "A hypnotic study of gravitational light bending. Golden filaments orbit a silent obsidian core, reacting continuously to temporal phase shifts.",
+      type: "orbit"
+    },
+    {
+      num: "Exhibit 02",
+      title: "Harmonic Silk IV",
+      artist: "Sora Takahashi — 2026",
+      medium: "Medium: Trigonometric Wave Interference",
+      edition: "Edition: 3 + 1 Artist Proof",
+      desc: "Inspired by acoustic resonance on metallic plates, intersecting sine waves weave luminous ribbons across a deep architectural void.",
+      type: "waves"
+    },
+    {
+      num: "Exhibit 03",
+      title: "Monolith Pulse",
+      artist: "Aria Chen — 2025",
+      medium: "Medium: Algorithmic Brutalist Geometry",
+      edition: "Edition: 5",
+      desc: "Concentric brutalist apertures breathe in slow synchronization, evoking the quiet grandeur of twilight passing through concrete cathedrals.",
+      type: "monolith"
+    },
+    {
+      num: "Exhibit 04",
+      title: "Nebula Caustics",
+      artist: "Mireille Laurent — 2026",
+      medium: "Medium: Particle Field Dispersion",
+      edition: "Edition: Unique 1/1",
+      desc: "Hundreds of luminous motes drift in slow laminar currents, forming fleeting constellations before dissolving back into darkness.",
+      type: "particles"
+    },
+    {
+      num: "Exhibit 05",
+      title: "Chromatic Horizon",
+      artist: "Julian Mercer — 2026",
+      medium: "Medium: Gradient Refraction Study",
+      edition: "Edition: 10",
+      desc: "Minimalist atmospheric color field exploring the threshold between warm amber dusk and infinite cobalt night.",
+      type: "horizon"
+    }
+  ];
+
+  const track = document.getElementById("track");
+  const canvases = [];
+
+  pieces.forEach((art, idx) => {
+    const exhibit = document.createElement("section");
+    exhibit.className = "exhibit";
+    exhibit.innerHTML = `
+      <div class="spotlight"></div>
+      <div class="frame-wrapper" data-index="${idx}">
+        <div class="mat-board">
+          <canvas class="art-canvas" width="320" height="410"></canvas>
+        </div>
+      </div>
+      <div class="reflection"></div>
+      <div class="placard">
+        <div class="placard-num">${art.num}</div>
+        <h2>${art.title}</h2>
+        <p>${art.artist}</p>
+      </div>
+    `;
+    track.appendChild(exhibit);
+
+    const frame = exhibit.querySelector(".frame-wrapper");
+    const canvas = exhibit.querySelector("canvas");
+    canvases.push({ canvas, type: art.type });
+
+    frame.addEventListener("mousemove", (e) => {
+      const rect = frame.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      frame.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) scale(1.03)`;
+    });
+
+    frame.addEventListener("mouseleave", () => {
+      frame.style.transform = `rotateY(0deg) rotateX(0deg) scale(1)`;
+    });
+
+    frame.addEventListener("click", () => openModal(art));
+  });
+
+  function renderArt(ctx, w, h, type, t) {
+    ctx.fillStyle = "#060608";
+    ctx.fillRect(0, 0, w, h);
+
+    if (type === "orbit") {
+      for (let i = 0; i < 42; i++) {
+        const angle = t * 0.6 + i * 0.15;
+        const r = 45 + Math.sin(t + i * 0.3) * 35 + i * 1.4;
+        const x = w / 2 + Math.cos(angle) * r * 0.85;
+        const y = h / 2 + Math.sin(angle * 1.2) * r;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 175, 55, ${0.15 + (i / 42) * 0.7})`;
+        ctx.fill();
+      }
+      const grad = ctx.createRadialGradient(w/2, h/2, 5, w/2, h/2, 70);
+      grad.addColorStop(0, "rgba(255, 225, 140, 0.35)");
+      grad.addColorStop(1, "transparent");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    if (type === "waves") {
+      ctx.lineWidth = 1.2;
+      for (let j = 0; j < 18; j++) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(212, 175, 55, ${0.12 + j * 0.03})`;
+        for (let x = 0; x <= w; x += 6) {
+          const y = h / 2 + Math.sin(x * 0.02 + t + j * 0.25) * (40 + j * 4) * Math.cos(t * 0.4);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    if (type === "monolith") {
+      for (let i = 1; i <= 9; i++) {
+        const pulse = Math.sin(t * 1.2 - i * 0.4) * 8;
+        const rw = i * 26 + pulse;
+        const rh = i * 34 + pulse;
+        ctx.strokeStyle = `rgba(235, 225, 200, ${0.08 + (10 - i) * 0.05})`;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect((w - rw) / 2, (h - rh) / 2, rw, rh);
+      }
+    }
+
+    if (type === "particles") {
+      for (let i = 0; i < 65; i++) {
+        const px = ((Math.sin(i * 12.989 + t * 0.25) + 1) / 2) * w;
+        const py = ((Math.cos(i * 78.233 + t * 0.2) + 1) / 2) * h;
+        ctx.beginPath();
+        ctx.arc(px, py, (i % 3) + 0.8, 0, Math.PI * 2);
+        ctx.fillStyle = i % 4 === 0 ? "rgba(212,175,55,0.75)" : "rgba(255,255,255,0.35)";
+        ctx.fill();
+      }
+    }
+
+    if (type === "horizon") {
+      const yShift = Math.sin(t * 0.7) * 35;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#090d16");
+      g.addColorStop(0.5 + yShift / 400, "#b8862d");
+      g.addColorStop(0.54 + yShift / 400, "#f5d78e");
+      g.addColorStop(1, "#070709");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  let activeModalType = null;
+  const modalCanvas = document.getElementById("modalCanvas");
+  modalCanvas.width = 480;
+  modalCanvas.height = 600;
+
+  function animate(now) {
+    const t = now * 0.001;
+    canvases.forEach(({ canvas, type }) => {
+      renderArt(canvas.getContext("2d"), canvas.width, canvas.height, type, t);
+    });
+    if (activeModalType) {
+      renderArt(modalCanvas.getContext("2d"), modalCanvas.width, modalCanvas.height, activeModalType, t);
+    }
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+
+  let currentX = 0;
+  let targetX = 0;
+
+  function getMaxScroll() {
+    return Math.max(0, track.scrollWidth - window.innerWidth);
+  }
+
+  window.addEventListener("wheel", (e) => {
+    if (activeModalType) return;
+    targetX += (e.deltaY + e.deltaX) * 0.9;
+    targetX = Math.max(0, Math.min(targetX, getMaxScroll()));
+  }, { passive: true });
+
+  let isDragging = false;
+  let startX = 0;
+  window.addEventListener("mousedown", (e) => {
+    if (activeModalType) return;
+    isDragging = true;
+    startX = e.clientX + targetX;
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    targetX = Math.max(0, Math.min(startX - e.clientX, getMaxScroll()));
+  });
+  window.addEventListener("mouseup", () => isDragging = false);
+
+  function updateCamera() {
+    currentX += (targetX - currentX) * 0.08;
+    track.style.transform = `translate3d(${-currentX}px, 0, 0)`;
+
+    const max = getMaxScroll() || 1;
+    const pct = Math.min(100, Math.max(0, (currentX / max) * 100));
+    document.getElementById("progress").style.width = `${Math.max(15, pct)}%`;
+
+    const index = Math.min(pieces.length, Math.floor((currentX / max) * pieces.length) + 1);
+    document.getElementById("counter").textContent = `0${index} / 0${pieces.length}`;
+
+    requestAnimationFrame(updateCamera);
+  }
+  updateCamera();
+
+  document.getElementById("resetView").addEventListener("click", () => { targetX = 0; });
+
+  const modal = document.getElementById("modal");
+  function openModal(art) {
+    activeModalType = art.type;
+    document.getElementById("mArtist").textContent = art.artist;
+    document.getElementById("mTitle").textContent = art.title;
+    document.getElementById("mDesc").textContent = art.desc;
+    document.getElementById("mMedium").textContent = art.medium;
+    document.getElementById("mEdition").textContent = art.edition;
+    modal.classList.add("open");
+  }
+
+  function closeModal() {
+    activeModalType = null;
+    modal.classList.remove("open");
+  }
+
+  document.getElementById("closeModal").addEventListener("click", closeModal);
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  let audioCtx = null;
+  let isPlaying = false;
+  const audioBtn = document.getElementById("audioToggle");
+
+  audioBtn.addEventListener("click", () => {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = "sine";
+      osc1.frequency.value = 110;
+      osc2.type = "triangle";
+      osc2.frequency.value = 164.81;
+
+      gain.gain.value = 0.03;
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start();
+      osc2.start();
+    }
+
+    if (!isPlaying) {
+      audioCtx.resume();
+      isPlaying = true;
+      audioBtn.textContent = "Ambient Sound: On";
+      audioBtn.classList.add("active");
+    } else {
+      audioCtx.suspend();
+      isPlaying = false;
+      audioBtn.textContent = "Ambient Sound: Off";
+      audioBtn.classList.remove("active");
+    }
+  });
+</script>
+</body>
+</html>
