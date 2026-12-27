@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   },
 });
 
-// 2022 World Cup knockout stage data
+// World Cup knockout stage data (1930-2026)
 
 export default function Art3({ navigation }) {
   const svgRef = useRef(null);
@@ -2167,6 +2167,269 @@ const wrldCup = JSON.parse(
                   "score": "6x1",
                   "winner": "Portugal",
                   "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2026 World Cup",
+      "round": "world-cup",
+      "match": "Spain vs Argentina",
+      "score": "1x0",
+      "winner": "Spain",
+      "children": [
+        {
+          "name": "France v Spain",
+          "round": "semi-finals",
+          "match": "France vs Spain",
+          "score": "0x2",
+          "winner": "Spain",
+          "children": [
+            {
+              "name": "France v Morocco",
+              "round": "quarter-finals",
+              "match": "France vs Morocco",
+              "score": "2x0",
+              "winner": "France",
+              "children": [
+                {
+                  "name": "Paraguay v France",
+                  "round": "round-of-16",
+                  "match": "Paraguay vs France",
+                  "score": "0x1",
+                  "winner": "France",
+                  "children": [
+                    {
+                      "name": "Germany v Paraguay",
+                      "round": "round-of-32",
+                      "match": "Germany vs Paraguay",
+                      "score": "1x1 (3-4 pens)",
+                      "winner": "Paraguay",
+                      "children": []
+                    },
+                    {
+                      "name": "France v Sweden",
+                      "round": "round-of-32",
+                      "match": "France vs Sweden",
+                      "score": "3x0",
+                      "winner": "France",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "Canada v Morocco",
+                  "round": "round-of-16",
+                  "match": "Canada vs Morocco",
+                  "score": "0x3",
+                  "winner": "Morocco",
+                  "children": [
+                    {
+                      "name": "South Africa v Canada",
+                      "round": "round-of-32",
+                      "match": "South Africa vs Canada",
+                      "score": "0x1",
+                      "winner": "Canada",
+                      "children": []
+                    },
+                    {
+                      "name": "Netherlands v Morocco",
+                      "round": "round-of-32",
+                      "match": "Netherlands vs Morocco",
+                      "score": "1x1 (2-3 pens)",
+                      "winner": "Morocco",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Spain v Belgium",
+              "round": "quarter-finals",
+              "match": "Spain vs Belgium",
+              "score": "2x1",
+              "winner": "Spain",
+              "children": [
+                {
+                  "name": "Portugal v Spain",
+                  "round": "round-of-16",
+                  "match": "Portugal vs Spain",
+                  "score": "0x1",
+                  "winner": "Spain",
+                  "children": [
+                    {
+                      "name": "Portugal v Croatia",
+                      "round": "round-of-32",
+                      "match": "Portugal vs Croatia",
+                      "score": "2x1",
+                      "winner": "Portugal",
+                      "children": []
+                    },
+                    {
+                      "name": "Spain v Austria",
+                      "round": "round-of-32",
+                      "match": "Spain vs Austria",
+                      "score": "3x0",
+                      "winner": "Spain",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "United States v Belgium",
+                  "round": "round-of-16",
+                  "match": "United States vs Belgium",
+                  "score": "1x4",
+                  "winner": "Belgium",
+                  "children": [
+                    {
+                      "name": "United States v Bosnia and Herzegovina",
+                      "round": "round-of-32",
+                      "match": "United States vs Bosnia and Herzegovina",
+                      "score": "2x0",
+                      "winner": "United States",
+                      "children": []
+                    },
+                    {
+                      "name": "Belgium v Senegal",
+                      "round": "round-of-32",
+                      "match": "Belgium vs Senegal",
+                      "score": "3x2",
+                      "winner": "Belgium",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "England v Argentina",
+          "round": "semi-finals",
+          "match": "England vs Argentina",
+          "score": "1x2",
+          "winner": "Argentina",
+          "children": [
+            {
+              "name": "Norway v England",
+              "round": "quarter-finals",
+              "match": "Norway vs England",
+              "score": "1x2",
+              "winner": "England",
+              "children": [
+                {
+                  "name": "Brazil v Norway",
+                  "round": "round-of-16",
+                  "match": "Brazil vs Norway",
+                  "score": "1x2",
+                  "winner": "Norway",
+                  "children": [
+                    {
+                      "name": "Brazil v Japan",
+                      "round": "round-of-32",
+                      "match": "Brazil vs Japan",
+                      "score": "2x1",
+                      "winner": "Brazil",
+                      "children": []
+                    },
+                    {
+                      "name": "Ivory Coast v Norway",
+                      "round": "round-of-32",
+                      "match": "Ivory Coast vs Norway",
+                      "score": "1x2",
+                      "winner": "Norway",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "Mexico v England",
+                  "round": "round-of-16",
+                  "match": "Mexico vs England",
+                  "score": "2x3",
+                  "winner": "England",
+                  "children": [
+                    {
+                      "name": "Mexico v Ecuador",
+                      "round": "round-of-32",
+                      "match": "Mexico vs Ecuador",
+                      "score": "2x0",
+                      "winner": "Mexico",
+                      "children": []
+                    },
+                    {
+                      "name": "England v Congo DR",
+                      "round": "round-of-32",
+                      "match": "England vs Congo DR",
+                      "score": "2x1",
+                      "winner": "England",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Argentina v Switzerland",
+              "round": "quarter-finals",
+              "match": "Argentina vs Switzerland",
+              "score": "3x1",
+              "winner": "Argentina",
+              "children": [
+                {
+                  "name": "Argentina v Egypt",
+                  "round": "round-of-16",
+                  "match": "Argentina vs Egypt",
+                  "score": "3x2",
+                  "winner": "Argentina",
+                  "children": [
+                    {
+                      "name": "Argentina v Cabo Verde",
+                      "round": "round-of-32",
+                      "match": "Argentina vs Cabo Verde",
+                      "score": "3x2",
+                      "winner": "Argentina",
+                      "children": []
+                    },
+                    {
+                      "name": "Australia v Egypt",
+                      "round": "round-of-32",
+                      "match": "Australia vs Egypt",
+                      "score": "1x1 (2-4 pens)",
+                      "winner": "Egypt",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "Switzerland v Colombia",
+                  "round": "round-of-16",
+                  "match": "Switzerland vs Colombia",
+                  "score": "0x0 (4-3 pens)",
+                  "winner": "Switzerland",
+                  "children": [
+                    {
+                      "name": "Switzerland v Algeria",
+                      "round": "round-of-32",
+                      "match": "Switzerland vs Algeria",
+                      "score": "2x0",
+                      "winner": "Switzerland",
+                      "children": []
+                    },
+                    {
+                      "name": "Colombia v Ghana",
+                      "round": "round-of-32",
+                      "match": "Colombia vs Ghana",
+                      "score": "1x0",
+                      "winner": "Colombia",
+                      "children": []
+                    }
+                  ]
                 }
               ]
             }
