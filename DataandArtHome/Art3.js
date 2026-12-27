@@ -102,7 +102,7 @@ export default function Art3({ navigation }) {
   const handleZoomIn = () => {
     if (svgRef.current && zoomRef.current) {
       const svg = d3.select(svgRef.current);
-      svg.transition().duration(300).call(zoomRef.current.scaleBy, 1.3);
+      svg.transition().duration(300).call(zoomRef.current.scaleBy, 1.4);
     }
   };
 
@@ -2482,7 +2482,7 @@ const wrldCup = JSON.parse(
 
     // Add zoom behavior
     const zoom = d3.zoom()
-      .scaleExtent([0.1, 4])
+      .scaleExtent([0.1, 12])
       .on('zoom', (event) => {
         g.attr('transform', event.transform);
       });
@@ -2597,15 +2597,25 @@ const wrldCup = JSON.parse(
     //   .style('fill', colors.accent)
     //   .text(d => d.data.score || '');
 
-    // Add round labels (smaller and closer to nodes)
-    node.append('text')
-      .attr('y', '-2.0em')
-      .attr('x', '1em')
-      .attr('text-anchor', 'left')
+    // Match labels: aligned with the flag, on the same tangential axis,
+    // starting just outside the flag and growing away from the centre.
+    // On the left half the label flips 180 degrees so it stays readable
+    // and still extends outwards instead of over the flag.
+    const flagSize = 7;
+    const labelOffset = flagSize / 2 + 2.5;
+    node.filter(d => d.data.match)
+      .append('text')
+      .attr('transform', d => `rotate(${d.x >= Math.PI ? 180 : 0})`)
+      .attr('x', d => d.x >= Math.PI ? -labelOffset : labelOffset)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', d => d.x >= Math.PI ? 'end' : 'start')
       .style('font-size', '3.5px')
       .style('fill', d => getWorldCupColor(d))
       .style('font-style', 'italic')
-      .text(d => d.data.match || '');
+      .style('paint-order', 'stroke')
+      .style('stroke', colors.background)
+      .style('stroke-width', '0.6px')
+      .text(d => d.data.match);
 
     // Add champion crown for the final match
     const championNode = node.filter(d => d.data.round === "world-cup");
@@ -2628,12 +2638,15 @@ const wrldCup = JSON.parse(
       .attr('preserveAspectRatio', 'xMidYMid meet');
 
     
-      node.append('image')
+    // Winner flags: smaller than before and centred exactly on the node,
+    // so they no longer cover the match label beside them.
+    node.filter(d => d.data.winner)
+      .append('image')
       .attr('xlink:href', d => `/assets/flags/${d.data.winner}.svg`)
-      .attr('x', '-0.5em')
-      .attr('y', '-0.35em')
-      .attr('width', 12)
-      .attr('height', 12)
+      .attr('x', -flagSize / 2)
+      .attr('y', -flagSize / 2)
+      .attr('width', flagSize)
+      .attr('height', flagSize)
       .attr('preserveAspectRatio', 'xMidYMid meet');
 
   }, [dimensions]);
